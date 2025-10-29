@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Search</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .search-container {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            z-index: 1000;
+        }
+
+        .search-toggle {
+            width: 60px;
+            height: 60px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            font-size: 24px;
+            color: #6a11cb;
+        }
+
+        .search-toggle:hover {
+            transform: scale(1.1);
+            background: #f0f0f0;
+        }
+
+        .search-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .search-panel.active {
+            right: 0;
+        }
+
+        .search-header {
+            padding: 30px 25px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .search-header h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .search-box input {
+            width: 100;
+            padding: 12px 15px 12px 45px;
+            border: 1px solid #ddd;
+            border-radius: 50px;
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box input:focus {
+            border-color: #6a11cb;
+            box-shadow: 0 0 0 2px rgba(106, 17, 203, 0.2);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .user-list {
+            padding: 10px 0;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .user-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 25px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .user-item:hover {
+            background: #f9f9f9;
+            transform: translateX(5px);
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 20px;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .user-info {
+            flex: 1;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .user-title {
+            color: #777;
+            font-size: 14px;
+        }
+
+        /* Scrollbar styling */
+        .user-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .user-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .user-list::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        .user-list::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Animation for user items */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .user-item {
+            animation: fadeIn 0.3s ease forwards;
+            opacity: 0;
+        }
+
+        .user-item:nth-child(1) { animation-delay: 0.1s; }
+        .user-item:nth-child(2) { animation-delay: 0.15s; }
+        .user-item:nth-child(3) { animation-delay: 0.2s; }
+        .user-item:nth-child(4) { animation-delay: 0.25s; }
+        .user-item:nth-child(5) { animation-delay: 0.3s; }
+        .user-item:nth-child(6) { animation-delay: 0.35s; }
+        .user-item:nth-child(7) { animation-delay: 0.4s; }
+        .user-item:nth-child(8) { animation-delay: 0.45s; }
+        .user-item:nth-child(9) { animation-delay: 0.5s; }
+        .user-item:nth-child(10) { animation-delay: 0.55s; }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #888;
+        }
+
+        .empty-state i {
+            font-size: 50px;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+
+        /* Responsive design */
+        @media (max-width: 500px) {
+            .search-panel {
+                width: 100%;
+                right: -100%;
+            }
+            
+            .search-container {
+                top: 20px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="search-container">
+        <div class="search-toggle" id="searchToggle">
+            <i class="fas fa-user"></i>
+        </div>
+    </div>
+    
+    <div class="search-panel" id="searchPanel">
+        <div class="search-header">
+            <h2>Search Users</h2>
+            <div class="search-box">
+                <div class="search-icon"><i class="fas fa-search"></i></div>
+                <input type="text" id="searchInput" placeholder="Search for names...">
+            </div>
+        </div>
+        
+        <div class="user-list" id="userList">
+            <!-- User items will be generated here -->
+        </div>
+    </div>
+
+    <script>
+        // Sample user data
+        const users = [
+            { name: "Sigma Alpha Cwo", title: "Nonchalant Protagonist" },
+            { name: "Ne Suo", title: "Tsundere" },
+            { name: "James Wilson", title: "UX Designer" },
+            { name: "Sarah Miller", title: "Data Analyst" },
+            { name: "Robert Brown", title: "Marketing Specialist" },
+            { name: "Emily Davis", title: "Frontend Developer" },
+            { name: "Michael Taylor", title: "Backend Developer" },
+            { name: "Jennifer Lee", title: "Project Manager" },
+            { name: "David Martinez", title: "DevOps Engineer" },
+            { name: "Lisa Anderson", title: "UI Designer" },
+            { name: "Christopher Thomas", title: "Full Stack Developer" },
+            { name: "Amanda White", title: "Content Strategist" },
+            { name: "Daniel Harris", title: "System Administrator" },
+            { name: "Michelle Clark", title: "QA Engineer" },
+            { name: "Kevin Lewis", title: "Mobile Developer" }
+        ];
+
+        // DOM elements
+        const searchToggle = document.getElementById('searchToggle');
+        const searchPanel = document.getElementById('searchPanel');
+        const searchInput = document.getElementById('searchInput');
+        const userList = document.getElementById('userList');
+
+        // Toggle search panel
+        searchToggle.addEventListener('click', () => {
+            searchPanel.classList.toggle('active');
+            
+            // Change icon based on state
+            const icon = searchToggle.querySelector('i');
+            if (searchPanel.classList.contains('active')) {
+                icon.className = 'fas fa-times';
+            } else {
+                icon.className = 'fas fa-user';
+            }
+        });
+
+        // Generate user list
+        function generateUserList(userArray) {
+            userList.innerHTML = '';
+            
+            if (userArray.length === 0) {
+                userList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-user-slash"></i>
+                        <p>No users found</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            userArray.forEach((user, index) => {
+                const userItem = document.createElement('div');
+                userItem.className = 'user-item';
+                userItem.style.animationDelay = `${0.1 + index * 0.05}s`;
+                
+                userItem.innerHTML = `
+                    <div class="user-avatar">${user.name.charAt(0)}</div>
+                    <div class="user-info">
+                        <div class="user-name">${user.name}</div>
+                        <div class="user-title">${user.title}</div>
+                    </div>
+                `;
+                
+                userList.appendChild(userItem);
+            });
+        }
+
+        // Filter users based on search input
+        searchInput.addEventListener('input', (e) => {
+            const searchTerm = e.target.value.toLowerCase();
+            const filteredUsers = users.filter(user => 
+                user.name.toLowerCase().includes(searchTerm) || 
+                user.title.toLowerCase().includes(searchTerm)
+            );
+            generateUserList(filteredUsers);
+        });
+
+        // Initialize with all users
+        generateUserList(users);
+    </script>
+</body>
+</html>
